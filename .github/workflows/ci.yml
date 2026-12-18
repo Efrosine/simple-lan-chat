@@ -4,11 +4,8 @@ on:
   push:
     branches:
       - main
-      - task-02-authentication
-      - task-03-conversation-schema
+      - 'task**'
   pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:

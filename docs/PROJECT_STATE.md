@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-05
+- Current task: TASK-06
 - Last updated: 2026-12-18
 
 ## Stack
@@ -23,7 +23,7 @@
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
-| TASK-05 Conversation list and message history | Not started | |
+| TASK-05 Conversation list and message history | Completed | Conversation list, protected message history, message creation, feature coverage, and CI verified. Local: Composer validation, Pint (47 files), focused tests (9 tests / 37 assertions), full suite (38 tests / 147 assertions), and Vite production build passed. GitHub Actions push CI passed on commit `3f4bc38`. |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
 | TASK-08 Responsive UI and notification indicator | Not started | |
@@ -104,8 +104,25 @@
 | `vendor/bin/pint --test` | Passed; 42 files checked |
 | `composer validate --strict` | Passed |
 
+## TASK-05 implementation
+- Added authenticated conversation listing with the other member's public identity, latest message preview, and latest-activity ordering. Results are scoped to conversations where the authenticated user is a member.
+- Added authenticated, membership-protected message history with stable chronological ordering and pagination of 50 records.
+- Added authenticated message creation for existing conversations. The sender is always derived from the session, body text is trimmed and validated, and persistence occurs inside a database transaction.
+- Added feature tests for list privacy/order/preview, guest access, chronological history, pagination, membership authorization, sender spoofing, empty-body validation, and message persistence.
+- Updated CI triggers to run on pushes to `main` and all `task*` branches, and on all pull requests.
+
+### TASK-05 verification status
+| Check | Result |
+|---|---|
+| `composer validate --strict` | Passed |
+| `vendor/bin/pint --test` | Passed; 47 files checked |
+| `php artisan test --filter=ConversationMessagesTest` | Passed; 9 tests, 37 assertions |
+| `php artisan test` | Passed; 38 tests, 147 assertions |
+| `npm run build` | Passed; optional Fontaine warning only |
+| GitHub Actions push CI | Passed; run #28 on commit `3f4bc383d448a5d5fb56ee1e5723d3dcbf76d760` |
+
 ## Next action
-TASK-04 implementation and local verification are complete. Realtime events and UI integration remain in their planned later tasks.
+Proceed to TASK-06 — Reverb and Echo setup. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
