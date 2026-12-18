@@ -166,12 +166,15 @@ export function createChatApp(config) {
                     id: event.conversation_id,
                     other_user: event.other_user,
                     last_message: event.last_message,
-                    unread: 0,
+                    unread: Number(event.last_message.sender_id) === this.userId ? 0 : 1,
                 };
                 this.conversations.unshift(conversation);
             } else {
                 conversation.other_user = event.other_user;
                 conversation.last_message = event.last_message;
+                if (Number(event.last_message.sender_id) !== this.userId && this.activeConversation?.id !== conversation.id) {
+                    conversation.unread = (conversation.unread ?? 0) + 1;
+                }
             }
 
             this.sortConversations();
