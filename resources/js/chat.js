@@ -37,8 +37,8 @@ export function createChatApp(config) {
             ));
         },
         async init() {
-            await this.refreshConversations();
             this.bindRealtime();
+            await this.refreshConversations();
         },
         csrfToken() {
             return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -70,10 +70,25 @@ export function createChatApp(config) {
 
             try {
                 const payload = await this.request(this.urls.conversations);
-                this.conversations = (payload.data ?? []).map((conversation) => ({
-                    ...conversation,
-                    unread: this.findConversation(conversation.id)?.unread ?? 0,
-                }));
+                const previousConversations = this.conversations;
+                const fetchedConversations = (payload.data ?? []).map((conversation) => {
+                    const previous = previousConversations.find((item) => Number(item.id) === Number(conversation.id));
+
+                    if (previous?.last_message?.created_at && new Date(previous.last_message.created_at) > new Date(conversation.last_message?.created_at ?? 0)) {
+                        conversation.last_message = previous.last_message;
+                    }
+
+                    return {
+                        ...conversation,
+                        unread: previous?.unread ?? 0,
+                    };
+                });
+                const fetchedIds = new Set(fetchedConversations.map((conversation) => Number(conversation.id)));
+                this.conversations = [
+                    ...fetchedConversations,
+                    ...previousConversations.filter((conversation) => !fetchedIds.has(Number(conversation.id))),
+                ];
+                this.sortConversations();
 
                 if (this.activeConversation) {
                     const refreshed = this.findConversation(this.activeConversation.id);
@@ -96,12 +111,19 @@ export function createChatApp(config) {
             return this.conversations.find((conversation) => Number(conversation.id) === Number(id));
         },
         async openConversation(conversation) {
+            const changedConversation = Number(this.activeConversation?.id) !== Number(conversation.id);
+
             this.activeConversation = conversation;
             this.activeConversation.unread = 0;
             this.mobileConversationOpen = true;
             this.chatError = '';
-            await this.refreshMessages();
+
+            if (changedConversation) {
+                this.messages = [];
+            }
+
             this.subscribeConversation(conversation.id);
+            await this.refreshMessages();
             this.$nextTick(() => this.scrollToBottom());
         },
         async refreshMessages() {
@@ -113,7 +135,15 @@ export function createChatApp(config) {
 
             try {
                 const payload = await this.request(this.urls.messages + '/' + this.activeConversation.id + '/messages');
-                this.messages = payload.data ?? [];
+                const merged = new Map();
+
+                for (const message of [...(payload.data ?? []), ...this.messages]) {
+                    merged.set(Number(message.id), message);
+                }
+
+                this.messages = [...merged.values()].sort((a, b) => (
+                    new Date(a.created_at) - new Date(b.created_at) || Number(a.id) - Number(b.id)
+                ));
                 this.$nextTick(() => this.scrollToBottom());
             } catch (error) {
                 this.chatError = error.message;
