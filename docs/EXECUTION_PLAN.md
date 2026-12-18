@@ -461,20 +461,31 @@ Sprint dinyatakan selesai jika seluruh kondisi berikut terpenuhi:
 
 ## 8. Open questions
 
-Hal berikut belum dapat dipastikan dari repository dan perlu dijawab saat task terkait dimulai. Jangan menebak nilainya:
+Hasil TASK-01 telah menjawab pemeriksaan fondasi berikut:
 
-1. **Runtime lokal:** versi PHP CLI, ekstensi, Composer, Node.js, dan npm yang benar-benar tersedia.
-2. **Database lokal:** versi MySQL, nama database, kredensial lokal, dan apakah database testing terpisah sudah tersedia.
-3. **Lockfile/dependency install:** kondisi dependency aktual setelah install bersih, termasuk versi Laravel runtime.
-4. **Skema bawaan aktual:** migration/model default yang ada di working tree lokal dan apakah sudah pernah dimigrasikan pada database lokal.
-5. **Kontrak pesan:** batas maksimum karakter body belum ditentukan PRD/data model; tetapkan sebelum validasi final TASK-04/TASK-05.
-6. **Alamat demo:** IP LAN laptop dan port yang dapat dipakai, serta aturan firewall/akses Wi-Fi kampus atau rumah.
-7. **Browser HP:** browser dan versi yang akan dipakai untuk demo, terutama kompatibilitas WebSocket melalui HTTP LAN.
+| Pemeriksaan | Hasil terverifikasi |
+|---|---|
+| Runtime PHP | PHP 8.5.4; ekstensi pdo_mysql tersedia. |
+| Tooling | Composer 2.10.3, Node.js 24.21.0, npm 11.19.0. |
+| Framework | Laravel Framework 13.48.0 berhasil boot. |
+| Dependency | composer install, composer check-platform-reqs, dan npm ci berhasil tanpa perubahan versi dependency. |
+| Database development | MySQL 8.4.11, database simple-lan-chat, koneksi berhasil. |
+| Database testing | Konfigurasi PHPUnit menggunakan SQLite in-memory. |
+| Migration | Tiga migration bawaan Laravel berhasil dijalankan dan berstatus Ran. |
+| Baseline tests | 2 tests passed, 2 assertions. |
+| Frontend build | npm run build berhasil; terdapat peringatan opsional bahwa package fontaine tidak terpasang. |
 
-Open question tidak boleh menunda pekerjaan yang tidak bergantung padanya. Contohnya, kontrak schema dapat disiapkan setelah inspeksi migration lokal; IP LAN baru diperlukan saat TASK-09.
+Hal berikut masih perlu dipastikan saat task terkait dimulai. Jangan menebak nilainya:
 
-## 9. Rekomendasi task pertama
+1. **Kontrak pesan:** batas maksimum karakter body belum ditentukan PRD/data model; tetapkan sebelum validasi final TASK-04/TASK-05.
+2. **Alamat demo:** IP LAN laptop dan port yang dapat dipakai, serta aturan firewall/akses Wi-Fi kampus atau rumah.
+3. **Browser HP:** browser dan versi yang akan dipakai untuk demo, terutama kompatibilitas WebSocket melalui HTTP LAN.
 
-**Mulai dengan TASK-01 — Verifikasi fondasi runtime dan database.**
+Open question tidak boleh menunda pekerjaan yang tidak bergantung padanya. IP LAN dan browser HP baru diperlukan saat TASK-09.
 
-Task ini paling kecil tetapi menentukan jalur implementasi berikutnya: memastikan Laravel 13 benar-benar berjalan di mesin demo, MySQL dapat diakses, baseline test lulus, dan dependency frontend dapat dibangun. Jangan mulai auth atau schema sebelum hasil verifikasi ini jelas.
+
+## 9. Rekomendasi task berikutnya
+
+**Lanjutkan dengan TASK-02 — Registrasi, login, logout, dan identitas user.**
+
+TASK-01 telah memverifikasi runtime Laravel 13, dependency, koneksi MySQL, baseline test, build frontend, dan migration bawaan. Implementasi fitur dapat dimulai dengan menambahkan session authentication serta identitas nomor telepon unik 16 digit sesuai PRD.
