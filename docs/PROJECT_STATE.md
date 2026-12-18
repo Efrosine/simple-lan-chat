@@ -21,7 +21,7 @@
 |---|---|---|
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
-| TASK-03 Conversation schema and relationships | In progress | Added conversation, membership, and message schema plus Eloquent relationships and tests. Fixed the unsupported Blueprint check declaration and unused import; local verification must be rerun. |
+| TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Not started | |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
@@ -79,14 +79,20 @@ Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequen
 | Check | Result |
 |---|---|
 | `composer validate --strict` | Passed |
-| `vendor/bin/pint --test` | Failed before fix: one unused import in `ConversationSchemaTest.php`; removed in this fix |
-| MySQL `php artisan migrate:fresh` | Failed before fix because `Blueprint::check()` does not exist; rerun required |
-| `php artisan test --filter=ConversationSchemaTest` | Failed before fix because the conversation migration stopped; rerun required |
-| `php artisan test` | 16 failed, 1 passed before fix; failures were blocked by the same migration error; rerun required |
+| `vendor/bin/pint --test` | Passed; 38 files checked |
+| `php artisan migrate:fresh` | Passed; all 7 migrations ran successfully against the configured local database |
+| `php artisan migrate:status` | Passed; all 7 migrations reported as Ran |
+| `php artisan test --filter=ConversationSchemaTest` | Passed; 4 tests, 14 assertions |
+| `php artisan test` | Passed; 17 tests, 52 assertions |
 | `npm ci` | Passed; audit reported 0 vulnerabilities |
 | `npm run build` | Passed; optional Fontaine warning only |
+| GitHub Actions push CI | Passed |
+| GitHub Actions pull request CI | Passed |
 
-The migration and unused-import fixes are committed to the task branch. MySQL migration, SQLite feature tests, full test suite, and Pint must be rerun locally before TASK-03 can be marked complete.
+The unsupported Blueprint check declaration was replaced with a MySQL CHECK constraint and SQLite insert/update triggers. The unused test import was removed. TASK-03 acceptance checks passed locally and in GitHub Actions.
+
+## Next action
+Proceed to TASK-04: start a direct conversation by phone number.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
