@@ -79,6 +79,7 @@ class StartConversationController
         if ($created) {
             $lastMessage = [
                 'id' => $message->getKey(),
+                'sender_id' => $message->sender_id,
                 'body' => $message->body,
                 'created_at' => $message->created_at?->toISOString(),
             ];
