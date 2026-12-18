@@ -6,6 +6,7 @@ use App\Http\Requests\StartConversationRequest;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -32,26 +33,46 @@ class StartConversationController
             ], 422);
         }
 
-        [$conversation, $message, $created] = DB::transaction(function () use ($sender, $recipient, $request): array {
-            $userIds = [$sender->getKey(), $recipient->getKey()];
-            sort($userIds, SORT_NUMERIC);
+        $userIds = [$sender->getKey(), $recipient->getKey()];
+        sort($userIds, SORT_NUMERIC);
 
-            $conversation = Conversation::firstOrCreate([
-                'user_low_id' => $userIds[0],
-                'user_high_id' => $userIds[1],
-            ]);
+        $pair = [
+            'user_low_id' => $userIds[0],
+            'user_high_id' => $userIds[1],
+        ];
 
-            if ($conversation->wasRecentlyCreated) {
-                $conversation->members()->attach($userIds);
+        $conversation = Conversation::query()->where($pair)->first();
+        $created = false;
+
+        if (! $conversation) {
+            try {
+                [$conversation, $message] = DB::transaction(function () use ($pair, $userIds, $sender, $request): array {
+                    $conversation = Conversation::create($pair);
+                    $conversation->members()->attach($userIds);
+
+                    $message = $conversation->messages()->create([
+                        'sender_id' => $sender->getKey(),
+                        'body' => $request->validated('body'),
+                    ]);
+
+                    return [$conversation, $message];
+                });
+
+                $created = true;
+            } catch (UniqueConstraintViolationException $exception) {
+                // Another request created this pair after the lookup. Query again
+                // outside the failed transaction so MySQL's snapshot cannot hide it.
+                $conversation = Conversation::query()->where($pair)->first();
+
+                if (! $conversation) {
+                    throw $exception;
+                }
+
+                $message = $this->storeMessage($conversation, $sender, $request);
             }
-
-            $message = $conversation->messages()->create([
-                'sender_id' => $sender->getKey(),
-                'body' => $request->validated('body'),
-            ]);
-
-            return [$conversation, $message, $conversation->wasRecentlyCreated];
-        });
+        } else {
+            $message = $this->storeMessage($conversation, $sender, $request);
+        }
 
         return response()->json([
             'conversation' => ['id' => $conversation->getKey()],
@@ -64,5 +85,13 @@ class StartConversationController
             ],
             'created' => $created,
         ], 201);
+    }
+
+    private function storeMessage(Conversation $conversation, User $sender, StartConversationRequest $request): Message
+    {
+        return DB::transaction(fn () => $conversation->messages()->create([
+            'sender_id' => $sender->getKey(),
+            'body' => $request->validated('body'),
+        ]));
     }
 }
