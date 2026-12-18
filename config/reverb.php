@@ -36,6 +36,8 @@ return [
                 'enabled' => env('REVERB_METRICS_ENABLED', false),
                 'interval' => env('REVERB_METRICS_INTERVAL', 60),
             ],
+            'pulse_ingest_interval' => env('REVERB_PULSE_INGEST_INTERVAL', 15),
+            'telescope_ingest_interval' => env('REVERB_TELESCOPE_INGEST_INTERVAL', 15),
         ],
 
     ],
