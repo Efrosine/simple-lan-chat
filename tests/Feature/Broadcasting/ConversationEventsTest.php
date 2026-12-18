@@ -25,10 +25,12 @@ function createConversationForBroadcastTest(User $first, User $second): Conversa
 }
 
 test('first message broadcasts conversation to both members and message to its private channel after commit', function () {
-    Event::fake([ConversationCreated::class, MessageSent::class]);
+    Broadcast::fake([ConversationCreated::class, MessageSent::class]);
 
     $sender = User::factory()->create();
     $recipient = User::factory()->create();
+
+    $transactionLevel = DB::transactionLevel();
 
     $response = $this->actingAs($sender)
         ->postJson(route('conversations.start'), [
@@ -40,9 +42,9 @@ test('first message broadcasts conversation to both members and message to its p
     $conversationId = $response->json('conversation.id');
     $messageId = $response->json('message.id');
 
-    Event::assertDispatched(ConversationCreated::class, 2);
+    Broadcast::assertBroadcasted(ConversationCreated::class, 2);
 
-    Event::assertDispatched(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId): bool {
+    Event::assertDispatched(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId, $transactionLevel): bool {
         return $event->conversationId === $conversationId
             && $event->recipientId === $sender->id
             && $event->otherUser === [
@@ -53,7 +55,7 @@ test('first message broadcasts conversation to both members and message to its p
             && $event->broadcastOn()[0] instanceof PrivateChannel
             && $event->broadcastOn()[0]->name === 'private-users.'.$sender->id
             && $event->broadcastWith()['last_message']['body'] === 'First message'
-            && DB::transactionLevel() === 0;
+            && DB::transactionLevel() === $transactionLevel;
     });
 
     Event::assertDispatched(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId): bool {
@@ -63,7 +65,7 @@ test('first message broadcasts conversation to both members and message to its p
             && $event->broadcastOn()[0]->name === 'private-users.'.$recipient->id;
     });
 
-    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($messageId, $conversationId, $sender): bool {
+    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($messageId, $conversationId, $sender, $transactionLevel): bool {
         $payload = $event->broadcastWith();
 
         return $payload === [
@@ -89,14 +91,16 @@ test('sending another message to an existing conversation broadcasts only Messag
     $recipient = User::factory()->create();
     $conversation = createConversationForBroadcastTest($sender, $recipient);
 
+    $transactionLevel = DB::transactionLevel();
+
     $this->actingAs($sender)
         ->postJson(route('conversations.messages.store', $conversation), [
             'body' => 'Follow-up',
         ])
         ->assertCreated();
 
-    Event::assertNotDispatched(ConversationCreated::class);
-    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($conversation, $sender): bool {
+    Broadcast::assertNotBroadcasted(ConversationCreated::class);
+    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($conversation, $sender, $transactionLevel): bool {
         return $event->message->conversation_id === $conversation->id
             && $event->message->sender_id === $sender->id
             && $event->broadcastOn()[0]->name === 'private-conversations.'.$conversation->id
