@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-05
+- Current task: TASK-06
 - Last updated: 2026-12-18
 
 ## Stack
