@@ -22,7 +22,7 @@
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
-| TASK-04 Start direct conversation by phone | In progress | Lookup and atomic first-message endpoints plus feature tests implemented on task-04-atomic-first-message. Awaiting local Pest/Pint verification; do not mark completed yet. |
+| TASK-04 Start direct conversation by phone | In progress | Lookup and atomic first-message endpoints plus feature tests implemented on task-04-atomic-first-message-clean. Awaiting local Pest/Pint verification; do not mark completed yet. |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
@@ -94,18 +94,18 @@
 - Creates the conversation, two memberships, and first message inside one database transaction. A message persistence failure rolls the entire operation back.
 - Sender identity comes only from the authenticated session. Any client-supplied `sender_id` is ignored.
 - Repeated starts, including starting from the opposite user direction, reuse the same conversation.
-- Added feature coverage for lookup privacy/side effects, self and unknown recipient rejection, phone validation, empty body, atomic creation, sender spoofing, rollback, repeat starts, and guest protection.
+- Added feature coverage for lookup privacy/side effects, self and unknown recipient rejection, phone validation, empty body, atomic creation, sender spoofing, rollback, repeat starts, and guest protection. Updated `UserFactory` to generate valid 16-digit phone numbers and configured the rollback test to let persistence exceptions reach the test.
 
 ### TASK-04 verification status
 | Check | Result |
 |---|---|
-| `php artisan test --filter=StartConversationTest` | Pending local run |
+| `php artisan test --filter=StartConversationTest` | Pending rerun after test fixture fixes |
 | `php artisan test` | Pending local run |
 | `vendor/bin/pint --test` | Pending local run |
 | GitHub Actions | Pending branch CI |
 
 ## Next action
-Run the TASK-04 local verification commands on branch `task-04-atomic-first-message`. Fix any failures before marking TASK-04 completed or opening a pull request.
+Run the TASK-04 local verification commands on branch `task-04-atomic-first-message-clean`. Fix any failures before marking TASK-04 completed or opening a pull request.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
