@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-03
+- Current task: TASK-05
 - Last updated: 2026-12-18
 
 ## Stack
@@ -20,9 +20,9 @@
 | Task | Status | Notes |
 |---|---|---|
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
-| TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
+| TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
-| TASK-04 Start direct conversation by phone | Not started | |
+| TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
@@ -66,8 +66,6 @@
 | Migration status | `php artisan migrate:status` reports all 4 migrations as Ran. |
 | Frontend build | `npm run build` passed; only optional Fontaine warning. |
 
-Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequently applied and committed; the new branch head must pass CI before the pull request is opened.
-
 ## TASK-03 implementation
 - Added `conversations` with ordered user foreign keys, a unique pair index, and database enforcement requiring `user_low_id < user_high_id`. MySQL uses a CHECK constraint; SQLite test runs use insert/update triggers because Laravel's Blueprint has no `check()` method.
 - Added `conversation_members` with cascading foreign keys, a unique conversation/user pair, and a user lookup index.
@@ -89,14 +87,26 @@ Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequen
 | GitHub Actions push CI | Passed |
 | GitHub Actions pull request CI | Passed |
 
-The unsupported Blueprint check declaration was replaced with a MySQL CHECK constraint and SQLite insert/update triggers. The unused test import was removed. TASK-03 acceptance checks passed locally and in GitHub Actions.
+## TASK-04 implementation
+- Added authenticated `GET /users/lookup?phone_number=...`; response contains only the recipient name and phone number. Self lookup and unknown numbers return validation errors.
+- Added authenticated `POST /conversations/start`; validates a 16-digit destination and trims/rejects an empty message body.
+- Normalizes the user pair by numeric ID and relies on the database unique pair constraint. A duplicate-key race rolls back the losing transaction, then fetches the winning conversation outside that transaction before saving the message.
+- Creates the conversation, two memberships, and first message inside one database transaction. A message persistence failure rolls the entire operation back.
+- Sender identity comes only from the authenticated session. Any client-supplied `sender_id` is ignored.
+- Repeated starts, including starting from the opposite user direction, reuse the same conversation.
+- Added feature coverage for lookup privacy/side effects, self and unknown recipient rejection, phone validation, empty body, atomic creation, sender spoofing, rollback, repeat starts, and guest protection. Updated `UserFactory` to generate valid 16-digit phone numbers and configured the rollback test to let persistence exceptions reach the test.
+
+### TASK-04 verification status
+| Check | Result |
+|---|---|
+| `php artisan test --filter=StartConversationTest` | Passed; 12 tests, 58 assertions |
+| `php artisan test` | Passed; 29 tests, 110 assertions |
+| `vendor/bin/pint --test` | Passed; 42 files checked |
+| `composer validate --strict` | Passed |
 
 ## Next action
-Proceed to TASK-04: start a direct conversation by phone number.
+TASK-04 implementation and local verification are complete. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- Conversation and message workflows are intentionally deferred to later tasks.
-
-## Next action
-Rerun TASK-03 local verification on MySQL and SQLite, then confirm GitHub Actions passes. Only after all checks pass, mark TASK-03 completed and proceed to TASK-04.
+- Realtime events and UI integration remain deferred to TASK-06 through TASK-08.
