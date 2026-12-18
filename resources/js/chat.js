@@ -1,6 +1,7 @@
 export function createChatApp(config) {
     return {
         userId: Number(config.userId),
+        userName: config.userName,
         urls: config.urls,
         conversations: [],
         activeConversation: null,
@@ -246,20 +247,19 @@ export function createChatApp(config) {
             this.lookupError = '';
 
             try {
-                const payload = await this.request(this.urls.start, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ phone_number: this.lookupPhone, body: '' }),
-                });
-                const conversationId = payload.conversation.id;
-
+                this.activeConversation = {
+                    id: null,
+                    draft_phone_number: this.lookupPhone,
+                    other_user: this.lookupResult,
+                    last_message: null,
+                    unread: 0,
+                    isDraft: true,
+                };
+                this.messages = [];
+                this.mobileConversationOpen = true;
                 this.showLookup = false;
-                await this.refreshConversations();
-                const conversation = this.findConversation(conversationId);
-
-                if (conversation) {
-                    await this.openConversation(conversation);
-                }
+                this.messageBody = '';
+                this.$nextTick(() => this.$refs.messageList && this.scrollToBottom());
             } catch (error) {
                 this.lookupError = error.message;
             } finally {
@@ -295,13 +295,13 @@ export function createChatApp(config) {
                     created_at: payload.created_at,
                 });
 
-                const conversation = this.findConversation(payload.conversation_id);
+                const conversation = this.findConversation(payload.message?.conversation_id ?? payload.conversation_id);
 
                 if (conversation) {
                     conversation.last_message = {
-                        id: payload.id,
-                        body: payload.body,
-                        created_at: payload.created_at,
+                        id: payload.message?.id ?? payload.id,
+                        body: payload.message?.body ?? payload.body,
+                        created_at: payload.message?.created_at ?? payload.created_at,
                     };
                     this.sortConversations();
                 }
