@@ -170,6 +170,8 @@
 | `npm run build` | Passed; Vite production build completed. Optional Fontaine warning only. |
 | Responsive desktop/mobile and two-session realtime checks | Pending manual verification; coordinate this with TASK-09 LAN test. |
 
+## TASK-09 — Completed
+
 ## TASK-09 implementation
 - Added `docs/LAN_DEMO.md` with laptop IPv4 discovery, LAN `.env` values, the Vite build-time environment requirement, Laravel/Reverb bind commands, scoped firewall examples, client access URL, end-to-end checklist, and troubleshooting.
 - Updated `.env.example` comments to distinguish server bind address (`0.0.0.0`) from the browser-facing Reverb host (laptop LAN IPv4).
@@ -180,13 +182,15 @@
 | Check | Result |
 |---|---|
 | Repository configuration review | Passed; `REVERB_SERVER_HOST`, browser-facing `REVERB_HOST`, and Vite `VITE_REVERB_*` settings are documented separately. |
-| Physical laptop-to-HP WebSocket and two-way message test | Pending user-side execution; this environment cannot access the user's LAN devices or local `.env`. |
-| Firewall profile/subnet verification | Pending on the demo laptop; examples are scoped to Private/LAN networks and require the actual subnet. |
-| Automated tests / frontend build | Not run in this remote documentation-only change; existing application code and dependencies were not changed. |
+| Physical laptop-to-HP WebSocket and two-way message test | Passed; user confirmed both devices connect and exchange messages in both directions without refresh. |
+| LAN access restriction | User completed the LAN demo successfully using the documented local-network setup; no public exposure is part of the guide. |
+| Automated tests / frontend build | Not rerun for this documentation-only closeout; application code and dependencies were not changed. Previous TASK-08 test/build results remain recorded above. |
 
-## Next action
-Apply `docs/LAN_DEMO.md` on the demo laptop, then verify both clients show Online and exchange messages in both directions without refresh. Keep TASK-09 and TASK-08 manual verification open until that physical check passes.
+## Closeout
+- TASK-09 LAN end-to-end verification passed on physical laptop and HP clients.
+- TASK-08 responsive UI and two-way realtime manual verification is complete as part of the LAN demo.
+- README now describes the actual application, stack, setup, test commands, and LAN demo documentation.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- Browser-to-browser LAN connectivity remains unverified until the physical laptop-to-HP checklist in `docs/LAN_DEMO.md` passes.
+- No outstanding LAN connectivity issue was reported after the successful laptop-to-HP end-to-end verification.
