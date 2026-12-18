@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-02
+- Current task: TASK-03
 - Last updated: 2026-12-18
 
 ## Stack
@@ -20,7 +20,7 @@
 | Task | Status | Notes |
 |---|---|---|
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
-| TASK-02 Authentication and user identity | In progress | Session authentication, phone_number migration, protected chat landing page, and Pest feature coverage implemented on task-02-authentication. Local test and MySQL migration verification pending. |
+| TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
 | TASK-03 Conversation schema and relationships | Not started | |
 | TASK-04 Start direct conversation by phone | Not started | |
 | TASK-05 Conversation list and message history | Not started | |
@@ -47,7 +47,7 @@
 | Database migrations | All 3 default Laravel migrations ran successfully; migrate:status reports all as Ran |
 | Testing database | PHPUnit configured for SQLite in-memory |
 
-## TASK-02 implementation
+## TASK-02 implementation and verification
 - Added a unique 16-character string phone_number column.
 - Added session-based registration, login, logout, and authenticated /chat route.
 - Registration validates unique email, exactly 16 numeric phone digits, and confirmed password.
@@ -55,11 +55,22 @@
 - Logout invalidates the session and regenerates the CSRF token.
 - Added minimal Blade forms and an authenticated identity page.
 - Added feature tests for registration, uniqueness, phone validation, password confirmation/hash, login, logout, and route protection.
-- Verification is pending local execution; TASK-02 remains In progress until Pest, Pint, and MySQL migration pass.
+
+### TASK-02 local verification evidence
+| Check | Result |
+|---|---|
+| Laravel Pint formatting | `vendor/bin/pint` completed; 10 style issues fixed across 32 files. |
+| Pint check | `vendor/bin/pint --test` passed; 32 files checked. |
+| Pest suite | `php artisan test` passed; 13 tests, 38 assertions. |
+| MySQL migration | `php artisan migrate` passed; phone_number migration applied. |
+| Migration status | `php artisan migrate:status` reports all 4 migrations as Ran. |
+| Frontend build | `npm run build` passed; only optional Fontaine warning. |
+
+Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequently applied and committed; the new branch head must pass CI before the pull request is opened.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
 - Conversation and message functionality is intentionally deferred to later tasks.
 
 ## Next action
-Run the TASK-02 local verification commands. Mark TASK-02 Completed only after automated tests, Pint, Vite build, and MySQL migration verification pass.
+Confirm GitHub Actions passes on the latest `task-02-authentication` commit, then open the TASK-02 pull request to `main`. Proceed with TASK-03 after review/merge.
