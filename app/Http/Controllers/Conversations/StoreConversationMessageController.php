@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Conversations;
 
+use App\Events\MessageSent;
 use App\Http\Requests\StoreConversationMessageRequest;
 use App\Models\Conversation;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,8 @@ class StoreConversationMessageController
             'sender_id' => $request->user()->getKey(),
             'body' => $request->validated('body'),
         ]));
+
+        event(new MessageSent($message));
 
         return response()->json([
             'id' => $message->getKey(),
