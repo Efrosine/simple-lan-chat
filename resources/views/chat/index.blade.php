@@ -5,6 +5,7 @@
     class="flex h-[calc(100dvh-2rem)] min-h-[540px] w-full max-w-7xl overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200"
     x-data="chatApp({
         userId: @js(auth()->id()),
+        userName: @js(auth()->user()->name),
         urls: {
             conversations: @js(route('conversations.index')),
             lookup: @js(route('users.lookup')),
