@@ -28,7 +28,7 @@ return [
                     'timeout' => env('REDIS_TIMEOUT', 60),
                 ],
             ],
-            ' Pulse' => [
+            'pulse' => [
                 'enabled' => env('REVERB_PULSE_ENABLED', false),
                 'interval' => env('REVERB_PULSE_INTERVAL', 15),
             ],
