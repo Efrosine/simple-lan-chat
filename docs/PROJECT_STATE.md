@@ -26,7 +26,7 @@
 | TASK-05 Conversation list and message history | Completed | Conversation list, protected message history, message creation, feature coverage, and CI verified. Local: Composer validation, Pint (47 files), focused tests (9 tests / 37 assertions), full suite (38 tests / 147 assertions), and Vite production build passed. GitHub Actions push CI passed on commit `3f4bc38`. |
 | TASK-06 Reverb and Echo setup | Completed | Reverb configuration, LAN-oriented environment template, private user/conversation channel authorization, and tests implemented. Local tests, Pint, Vite build, Reverb startup, and GitHub Actions CI passed on `74802cad`. Full browser-to-browser LAN subscription verification remains in TASK-09. |
 | TASK-07 Realtime room and message events | Completed | Implemented both private broadcast events and dispatched after successful persistence/transaction completion. GitHub Actions run #58 passed on PHP 8.4, PHP 8.5, and frontend build. |
-| TASK-08 Responsive UI and notification indicator | In progress | Responsive Blade/Alpine chat, HTTP-backed conversation/message state, private Echo subscriptions, unread badges, reconnect refresh, and feature coverage implemented; local verification pending. |
+| TASK-08 Responsive UI and notification indicator | In progress | Responsive Blade/Alpine chat, HTTP-backed conversation/message state, private Echo subscriptions, unread badges, reconnect refresh, and feature coverage implemented. Local backend tests, Pint, `npm ci`, and Vite production build passed; manual responsive/two-session verification remains. |
 | TASK-09 LAN setup and end-to-end verification | Not started | |
 
 ## TASK-01 verification evidence
@@ -149,7 +149,7 @@
 | Composer validation | Passed on PHP 8.4 and PHP 8.5 jobs. |
 | Browser-to-browser LAN broadcast | Not tested here; remains part of TASK-09. |
 
-## TASK-08 implementation (local verification pending)
+## TASK-08 implementation
 - Replaced the authenticated placeholder page with a responsive two-pane chat interface. On small screens, the conversation list and active conversation switch between views.
 - Added Alpine.js as a locally bundled npm dependency. The UI does not rely on a public CDN, so the LAN demo does not require browser internet access.
 - Added phone lookup and an in-memory draft conversation. Looking up or selecting a user does not create database records; the conversation is created only when the first non-empty message is sent through the existing atomic endpoint.
@@ -159,19 +159,19 @@
 - Message bodies are rendered with Alpine `x-text`, not raw HTML. Browser notifications are not required; unread badges work in the page.
 - Extended the first-message preview payload with `sender_id` so the recipient's unread indicator can distinguish incoming messages.
 - Added feature coverage for authenticated chat page access and guest redirection, and extended the conversation event payload assertion.
-- Automated tests and production build have not yet been run in this execution environment. Do not mark TASK-08 completed until local verification passes.
+- Local verification completed on 2026-12-18. `composer validate --strict` passed; `ChatPageTest` passed (2 tests / 6 assertions); `ConversationEventsTest` passed (3 tests / 16 assertions); full Pest suite passed (45 tests / 177 assertions); Pint passed (55 files); `npm ci` passed with 0 reported vulnerabilities; `npm run build` passed. Vite emitted only the optional Fontaine optimization warning.
 
 ### TASK-08 verification status
 | Check | Result |
 |---|---|
-| `php artisan test` | Pending local run. |
-| `vendor/bin/pint --test` | Pending local run. |
-| `npm ci` | Pending local run; package-lock includes Alpine.js and its runtime dependency. |
-| `npm run build` | Pending local run. |
+| `php artisan test` | Passed; 45 tests, 177 assertions. |
+| `vendor/bin/pint --test` | Passed; 55 files checked. |
+| `npm ci` | Passed; 102 packages installed, audit reported 0 vulnerabilities. |
+| `npm run build` | Passed; Vite production build completed. Optional Fontaine warning only. |
 | Responsive desktop/mobile and two-session realtime checks | Pending manual verification; coordinate this with TASK-09 LAN test. |
 
 ## Next action
-Run the TASK-08 local verification commands on branch `task/08-responsive-chat-realtime-ui`. After automated checks pass, verify desktop/mobile layout and two-browser event behavior. TASK-09 remains the physical laptop-to-phone LAN demo.
+Complete manual responsive desktop/mobile and two-session realtime verification for TASK-08, then proceed to TASK-09 physical laptop-to-phone LAN setup and end-to-end demo.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
