@@ -90,7 +90,7 @@
 ## TASK-04 implementation
 - Added authenticated `GET /users/lookup?phone_number=...`; response contains only the recipient name and phone number. Self lookup and unknown numbers return validation errors.
 - Added authenticated `POST /conversations/start`; validates a 16-digit destination and trims/rejects an empty message body.
-- Normalizes the user pair by numeric ID and uses the database unique pair constraint with Eloquent `firstOrCreate` to recover the already-created row on a duplicate-key race.
+- Normalizes the user pair by numeric ID and relies on the database unique pair constraint. A duplicate-key race rolls back the losing transaction, then fetches the winning conversation outside that transaction before saving the message.
 - Creates the conversation, two memberships, and first message inside one database transaction. A message persistence failure rolls the entire operation back.
 - Sender identity comes only from the authenticated session. Any client-supplied `sender_id` is ignored.
 - Repeated starts, including starting from the opposite user direction, reuse the same conversation.
