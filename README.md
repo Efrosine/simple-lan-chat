@@ -1,63 +1,145 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Simple Chat LAN
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web chat **1-on-1** untuk demonstrasi komunikasi realtime melalui jaringan Wi-Fi/LAN lokal. Server dijalankan dari laptop, sementara pengguna dapat mengakses aplikasi melalui browser laptop atau HP yang berada pada jaringan yang sama.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Registrasi, login, dan logout menggunakan Laravel session authentication.
+- Identitas pengguna dengan email unik dan nomor telepon unik tepat 16 digit.
+- Daftar percakapan direct beserta preview pesan terakhir.
+- Pencarian pengguna berdasarkan nomor telepon.
+- Percakapan baru dibuat saat pesan pertama berhasil dikirim, bukan saat nomor dicari.
+- Pengiriman dan penerimaan pesan teks secara realtime tanpa refresh.
+- Riwayat pesan tersimpan di database dan tetap tersedia setelah halaman dimuat ulang.
+- UI responsif untuk desktop dan perangkat mobile.
+- Private broadcasting channel dengan otorisasi berdasarkan kepemilikan conversation.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Area | Teknologi |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13 |
+| Database | MySQL |
+| Realtime | Laravel Reverb, Laravel Echo |
+| Frontend | Blade, Alpine.js |
+| Styling / build | Tailwind CSS 4, Vite |
+| Authentication | Laravel session |
 
-## Learning Laravel
+## Persyaratan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.3 atau lebih baru beserta ekstensi yang dibutuhkan Laravel.
+- Composer.
+- Node.js dan npm.
+- MySQL.
+- Browser modern pada laptop dan HP.
+- Untuk demo multi-device: laptop dan HP terhubung ke Wi-Fi/LAN yang sama.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi lokal
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Clone repository dan masuk ke direktori proyek:
 
-## Agentic Development
+   ```bash
+   git clone https://github.com/Efrosine/simple-lan-chat.git
+   cd simple-lan-chat
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. Install dependency:
+
+   ```bash
+   composer install
+   npm ci
+   ```
+
+3. Buat file environment dan application key:
+
+   **macOS/Linux**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+   **Windows PowerShell**
+   ```powershell
+   Copy-Item .env.example .env
+   php artisan key:generate
+   ```
+
+4. Buat database MySQL, lalu sesuaikan konfigurasi database pada `.env`:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=simple_lan_chat
+   DB_USERNAME=your_database_user
+   DB_PASSWORD=your_database_password
+   ```
+
+5. Pastikan konfigurasi broadcasting Reverb pada `.env` terisi. Gunakan nilai lokal untuk `REVERB_APP_ID`, `REVERB_APP_KEY`, dan `REVERB_APP_SECRET`. Jangan gunakan secret contoh untuk deployment atau membagikan file `.env`.
+
+   Kemudian jalankan migration dan build frontend:
+
+   ```bash
+   php artisan config:clear
+   php artisan migrate
+   npm run build
+   ```
+
+## Menjalankan aplikasi
+
+Jalankan setiap proses pada terminal terpisah dari root proyek.
+
+**Terminal 1: Laravel HTTP server**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Terminal 2: Laravel Reverb**
 
-## Contributing
+```bash
+php artisan reverb:start
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka alamat yang ditampilkan Laravel, biasanya `http://127.0.0.1:8000`. Untuk demonstrasi laptop-ke-HP, ikuti konfigurasi LAN di bagian berikut.
 
-## Code of Conduct
+## Demo melalui Wi-Fi/LAN
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Konfigurasi LAN membutuhkan IP IPv4 laptop yang menjalankan Laravel dan Reverb. Atur `APP_URL`, `REVERB_HOST`, serta variabel `VITE_REVERB_*` menggunakan IP tersebut. Server perlu bind ke `0.0.0.0`, sedangkan browser harus terhubung ke IP LAN laptop.
 
-## Security Vulnerabilities
+Setelah mengubah variabel `VITE_*`, jalankan ulang `npm run build` karena nilainya ditanam ke asset saat proses build.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Panduan lengkap mencakup pencarian IP, contoh environment, perintah server, firewall, checklist dua arah, dan troubleshooting:
 
-## License
+**[Panduan konfigurasi dan demo LAN](docs/LAN_DEMO.md)**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Jangan membuka port aplikasi ke internet atau membuat port-forwarding router. Batasi akses firewall pada jaringan lokal yang digunakan.
 
+## Pengujian
 
-## LAN demo
+Jalankan seluruh feature dan unit test:
 
-For running the app on a laptop and accessing it from a phone or another laptop on the same Wi-Fi/LAN, follow [docs/LAN_DEMO.md](docs/LAN_DEMO.md). The guide covers environment configuration, production asset build, Laravel/Reverb bind addresses, firewall restrictions, end-to-end checks, and troubleshooting.
+```bash
+php artisan test
+```
+
+Periksa format kode PHP dan build frontend:
+
+```bash
+vendor/bin/pint --test
+npm run build
+```
+
+## Dokumentasi proyek
+
+- [Product Requirements Document](docs/PRD.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data Model](docs/DATA_MODEL.md)
+- [Realtime Flow](docs/REALTIME_FLOW.md)
+- [Execution Plan](docs/EXECUTION_PLAN.md)
+- [Project State](docs/PROJECT_STATE.md)
+- [LAN Demo Guide](docs/LAN_DEMO.md)
+
+## Batasan scope
+
+Proyek ini berfokus pada direct text chat untuk demo jaringan lokal. Group chat, upload file, edit/hapus pesan, typing indicator, online presence, read receipt kompleks, end-to-end encryption, dan push notification ketika browser tertutup tidak termasuk scope.
