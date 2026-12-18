@@ -277,31 +277,54 @@ export function createChatApp(config) {
             this.chatError = '';
 
             try {
-                const payload = await this.request(
-                    this.urls.messages + '/' + this.activeConversation.id + '/messages',
-                    {
+                let message;
+                let conversationId;
+
+                if (this.activeConversation.isDraft) {
+                    const payload = await this.request(this.urls.start, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ body }),
-                    },
-                );
+                        body: JSON.stringify({
+                            phone_number: this.activeConversation.draft_phone_number,
+                            body,
+                        }),
+                    });
+
+                    conversationId = payload.conversation.id;
+                    message = payload.message;
+                    this.activeConversation = null;
+                    await this.refreshConversations();
+                    this.activeConversation = this.findConversation(conversationId);
+                    this.subscribeConversation(conversationId);
+                    this.mobileConversationOpen = true;
+                } else {
+                    conversationId = this.activeConversation.id;
+                    message = await this.request(
+                        this.urls.messages + '/' + conversationId + '/messages',
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ body }),
+                        },
+                    );
+                }
 
                 this.messageBody = '';
                 this.mergeMessage({
-                    id: payload.id,
-                    conversation_id: payload.conversation_id,
-                    sender: { id: payload.sender_id, name: '{{ auth()->user()->name }}' },
-                    body: payload.body,
-                    created_at: payload.created_at,
+                    id: message.id,
+                    conversation_id: message.conversation_id,
+                    sender: { id: this.userId, name: this.userName },
+                    body: message.body,
+                    created_at: message.created_at,
                 });
 
-                const conversation = this.findConversation(payload.message?.conversation_id ?? payload.conversation_id);
+                const conversation = this.findConversation(conversationId);
 
                 if (conversation) {
                     conversation.last_message = {
-                        id: payload.message?.id ?? payload.id,
-                        body: payload.message?.body ?? payload.body,
-                        created_at: payload.message?.created_at ?? payload.created_at,
+                        id: message.id,
+                        body: message.body,
+                        created_at: message.created_at,
                     };
                     this.sortConversations();
                 }
