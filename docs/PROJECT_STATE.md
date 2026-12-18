@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-04
+- Current task: TASK-05
 - Last updated: 2026-12-18
 
 ## Stack
@@ -22,7 +22,7 @@
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
-| TASK-04 Start direct conversation by phone | In progress | Lookup and atomic first-message endpoints plus feature tests implemented on task-04-atomic-first-message-clean. Awaiting local Pest/Pint verification; do not mark completed yet. |
+| TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
@@ -99,13 +99,13 @@
 ### TASK-04 verification status
 | Check | Result |
 |---|---|
-| `php artisan test --filter=StartConversationTest` | Pending rerun after test fixture fixes |
-| `php artisan test` | Pending local run |
-| `vendor/bin/pint --test` | Pending local run |
-| GitHub Actions | Pending branch CI |
+| `php artisan test --filter=StartConversationTest` | Passed; 12 tests, 58 assertions |
+| `php artisan test` | Passed; 29 tests, 110 assertions |
+| `vendor/bin/pint --test` | Passed; 42 files checked |
+| `composer validate --strict` | Passed |
 
 ## Next action
-Run the TASK-04 local verification commands on branch `task-04-atomic-first-message-clean`. Fix any failures before marking TASK-04 completed or opening a pull request.
+TASK-04 implementation and local verification are complete. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
