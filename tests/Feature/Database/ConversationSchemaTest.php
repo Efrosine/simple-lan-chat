@@ -35,6 +35,23 @@ test('a direct conversation requires an ordered unique user pair', function () {
     ]))->toThrow(QueryException::class);
 });
 
+test('conversation and message foreign keys reject missing records', function () {
+    expect(fn () => DB::table('conversations')->insert([
+        'user_low_id' => 999999,
+        'user_high_id' => 1000000,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]))->toThrow(QueryException::class);
+
+    expect(fn () => DB::table('messages')->insert([
+        'conversation_id' => 999999,
+        'sender_id' => 999999,
+        'body' => 'orphaned',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]))->toThrow(QueryException::class);
+});
+
 test('a conversation cannot contain the same member more than once', function () {
     $first = User::factory()->create();
     $second = User::factory()->create();
