@@ -23,7 +23,7 @@
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
-| TASK-05 Conversation list and message history | In progress | Endpoints and feature tests implemented on `task-05-conversation-history`; local verification pending. Initial test fixture issue corrected: `created_at` is not mass assignable on Message, so ordering fixture now sets timestamps with `forceFill()`. |
+| TASK-05 Conversation list and message history | Completed | Conversation list, protected message history, message creation, feature coverage, and CI verified. Local: Composer validation, Pint (47 files), focused tests (9 tests / 37 assertions), full suite (38 tests / 147 assertions), and Vite production build passed. GitHub Actions push CI passed on commit `3f4bc38`. |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
 | TASK-08 Responsive UI and notification indicator | Not started | |
@@ -112,12 +112,17 @@
 - Updated CI triggers to run on pushes to `main` and all `task*` branches, and on all pull requests.
 
 ### TASK-05 verification status
-- Implementation is pushed to `task-05-conversation-history`.
-- User's first local run found one unused import and a history-order test fixture issue. Both are corrected in the branch; rerun Pint and the focused/full Pest suite before marking this task Completed.
-- Frontend build passed in the user's local run. The optional Fontaine warning is non-blocking.
+| Check | Result |
+|---|---|
+| `composer validate --strict` | Passed |
+| `vendor/bin/pint --test` | Passed; 47 files checked |
+| `php artisan test --filter=ConversationMessagesTest` | Passed; 9 tests, 37 assertions |
+| `php artisan test` | Passed; 38 tests, 147 assertions |
+| `npm run build` | Passed; optional Fontaine warning only |
+| GitHub Actions push CI | Passed; run #28 on commit `3f4bc383d448a5d5fb56ee1e5723d3dcbf76d760` |
 
 ## Next action
-Complete local verification for TASK-05. Realtime events and UI integration remain in their planned later tasks.
+Proceed to TASK-06 — Reverb and Echo setup. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
