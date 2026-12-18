@@ -146,6 +146,8 @@ test('a failed first message rolls back the conversation and memberships', funct
     $sender = User::factory()->create();
     $recipient = User::factory()->create();
 
+    $this->withoutExceptionHandling();
+
     Message::creating(function () {
         throw new RuntimeException('Simulated message persistence failure.');
     });
