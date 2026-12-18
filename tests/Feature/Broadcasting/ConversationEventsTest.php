@@ -54,6 +54,7 @@ test('first message broadcasts conversation to both members and message to its p
             && $event->broadcastOn()[0] instanceof PrivateChannel
             && $event->broadcastOn()[0]->name === 'private-users.'.$sender->id
             && $event->broadcastWith()['last_message']['body'] === 'First message'
+            && $event->broadcastWith()['last_message']['sender_id'] === $sender->id
             && DB::transactionLevel() === $transactionLevel;
     });
 
