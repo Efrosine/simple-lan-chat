@@ -1,10 +1,9 @@
 <?php
 
-use App\Models\Conversation;
-use App\Models\Message;
-use App\Models\User;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\DB;
+use App\\Models\\Conversation;
+use App\\Models\\User;
+use Illuminate\\Database\\QueryException;
+use Illuminate\\Support\\Facades\\DB;
 
 test('a direct conversation requires an ordered unique user pair', function () {
     $first = User::factory()->create();
