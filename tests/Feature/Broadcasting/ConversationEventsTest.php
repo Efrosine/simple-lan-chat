@@ -43,7 +43,7 @@ test('first message broadcasts conversation to both members and message to its p
 
     Event::assertDispatched(ConversationCreated::class, 2);
 
-    Broadcast::assertBroadcasted(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId, $transactionLevel): bool {
+    Event::assertBroadcasted(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId, $transactionLevel): bool {
         return $event->conversationId === $conversationId
             && $event->recipientId === $sender->id
             && $event->otherUser === [
@@ -57,14 +57,14 @@ test('first message broadcasts conversation to both members and message to its p
             && DB::transactionLevel() === $transactionLevel;
     });
 
-    Broadcast::assertBroadcasted(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId): bool {
+    Event::assertBroadcasted(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId): bool {
         return $event->conversationId === $conversationId
             && $event->recipientId === $recipient->id
             && $event->otherUser['id'] === $sender->id
             && $event->broadcastOn()[0]->name === 'private-users.'.$recipient->id;
     });
 
-    Broadcast::assertBroadcasted(MessageSent::class, function (MessageSent $event) use ($messageId, $conversationId, $sender, $transactionLevel): bool {
+    Event::assertBroadcasted(MessageSent::class, function (MessageSent $event) use ($messageId, $conversationId, $sender, $transactionLevel): bool {
         $payload = $event->broadcastWith();
 
         return $payload === [
@@ -84,7 +84,7 @@ test('first message broadcasts conversation to both members and message to its p
 });
 
 test('sending another message to an existing conversation broadcasts only MessageSent', function () {
-    Broadcast::fake([ConversationCreated::class, MessageSent::class]);
+    Event::fake([ConversationCreated::class, MessageSent::class]);
 
     $sender = User::factory()->create();
     $recipient = User::factory()->create();
@@ -98,7 +98,7 @@ test('sending another message to an existing conversation broadcasts only Messag
         ->assertCreated();
 
     Event::assertNotDispatched(ConversationCreated::class);
-    Broadcast::assertBroadcasted(MessageSent::class, function (MessageSent $event) use ($conversation, $sender, $transactionLevel): bool {
+    Event::assertBroadcasted(MessageSent::class, function (MessageSent $event) use ($conversation, $sender, $transactionLevel): bool {
         return $event->message->conversation_id === $conversation->id
             && $event->message->sender_id === $sender->id
             && $event->broadcastOn()[0]->name === 'private-conversations.'.$conversation->id
@@ -108,7 +108,7 @@ test('sending another message to an existing conversation broadcasts only Messag
 });
 
 test('a failed first-message transaction does not dispatch realtime events', function () {
-    Broadcast::fake([ConversationCreated::class, MessageSent::class]);
+    Event::fake([ConversationCreated::class, MessageSent::class]);
     $this->withoutExceptionHandling();
 
     $sender = User::factory()->create();
@@ -127,6 +127,6 @@ test('a failed first-message transaction does not dispatch realtime events', fun
     $this->assertDatabaseCount('conversation_members', 0);
     $this->assertDatabaseCount('messages', 0);
 
-    Broadcast::assertNotBroadcasted(ConversationCreated::class);
-    Broadcast::assertNotBroadcasted(MessageSent::class);
+    Event::assertNotBroadcasted(ConversationCreated::class);
+    Event::assertNotBroadcasted(MessageSent::class);
 });
