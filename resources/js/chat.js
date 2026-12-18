@@ -340,6 +340,10 @@ export function createChatApp(config) {
                     this.activeConversation = this.findConversation(conversationId);
                     this.subscribeConversation(conversationId);
                     this.mobileConversationOpen = true;
+                    if (this.activeConversation) {
+                        this.activeConversation.unread = 0;
+                        await this.refreshMessages();
+                    }
                 } else {
                     conversationId = this.activeConversation.id;
                     message = await this.request(
