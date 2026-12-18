@@ -199,7 +199,7 @@ export function createChatApp(config) {
                     unread: Number(event.last_message.sender_id) === this.userId ? 0 : 1,
                 };
                 this.conversations.unshift(conversation);
-            } else {
+            } else if (Number(conversation.last_message?.id) !== Number(event.last_message.id)) {
                 conversation.other_user = event.other_user;
                 conversation.last_message = event.last_message;
                 if (Number(event.last_message.sender_id) !== this.userId && this.activeConversation?.id !== conversation.id) {
@@ -214,6 +214,10 @@ export function createChatApp(config) {
 
             if (!conversation) {
                 this.refreshConversations();
+                return;
+            }
+
+            if (Number(conversation.last_message?.id) === Number(event.id)) {
                 return;
             }
 
