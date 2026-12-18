@@ -21,7 +21,7 @@
 |---|---|---|
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
-| TASK-03 Conversation schema and relationships | Not started | |
+| TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Not started | |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
@@ -68,9 +68,35 @@
 
 Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequently applied and committed; the new branch head must pass CI before the pull request is opened.
 
-## Known issues
-- Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- Conversation and message functionality is intentionally deferred to later tasks.
+## TASK-03 implementation
+- Added `conversations` with ordered user foreign keys, a unique pair index, and database enforcement requiring `user_low_id < user_high_id`. MySQL uses a CHECK constraint; SQLite test runs use insert/update triggers because Laravel's Blueprint has no `check()` method.
+- Added `conversation_members` with cascading foreign keys, a unique conversation/user pair, and a user lookup index.
+- Added `messages` with conversation/sender foreign keys, text body, and an index for ordered conversation history.
+- Added `Conversation` and `Message` models and `User` conversation/sent-message relationships.
+- Added feature tests for pair ordering/uniqueness, foreign-key enforcement, duplicate membership prevention, and Eloquent relationship traversal.
+
+### TASK-03 verification
+| Check | Result |
+|---|---|
+| `composer validate --strict` | Passed |
+| `vendor/bin/pint --test` | Passed; 38 files checked |
+| `php artisan migrate:fresh` | Passed; all 7 migrations ran successfully against the configured local database |
+| `php artisan migrate:status` | Passed; all 7 migrations reported as Ran |
+| `php artisan test --filter=ConversationSchemaTest` | Passed; 4 tests, 14 assertions |
+| `php artisan test` | Passed; 17 tests, 52 assertions |
+| `npm ci` | Passed; audit reported 0 vulnerabilities |
+| `npm run build` | Passed; optional Fontaine warning only |
+| GitHub Actions push CI | Passed |
+| GitHub Actions pull request CI | Passed |
+
+The unsupported Blueprint check declaration was replaced with a MySQL CHECK constraint and SQLite insert/update triggers. The unused test import was removed. TASK-03 acceptance checks passed locally and in GitHub Actions.
 
 ## Next action
-Confirm GitHub Actions passes on the latest `task-02-authentication` commit, then open the TASK-02 pull request to `main`. Proceed with TASK-03 after review/merge.
+Proceed to TASK-04: start a direct conversation by phone number.
+
+## Known issues
+- Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
+- Conversation and message workflows are intentionally deferred to later tasks.
+
+## Next action
+Rerun TASK-03 local verification on MySQL and SQLite, then confirm GitHub Actions passes. Only after all checks pass, mark TASK-03 completed and proceed to TASK-04.

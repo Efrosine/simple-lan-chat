@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - task-02-authentication
+      - task-03-conversation-schema
   pull_request:
     branches:
       - main
