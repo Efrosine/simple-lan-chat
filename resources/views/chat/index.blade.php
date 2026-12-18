@@ -74,6 +74,7 @@
             <div class="flex min-h-0 flex-1 flex-col">
                 <header class="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
                     <button type="button" @click="mobileConversationOpen = false" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden" aria-label="Back to conversations">←</button>
+                    <button x-show="activeConversation.isDraft" type="button" @click="discardDraft" class="ml-auto rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Discard</button>
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700" x-text="activeConversation.other_user.name.slice(0, 1).toUpperCase()"></div>
                     <div class="min-w-0">
                         <h2 class="truncate font-semibold text-slate-900" x-text="activeConversation.other_user.name"></h2>
@@ -98,7 +99,7 @@
 
                 <form @submit.prevent="sendMessage" class="border-t border-slate-200 bg-white p-3 sm:px-6 sm:py-4">
                     <div class="flex items-end gap-2">
-                        <textarea x-model="messageBody" @keydown.enter.exact.prevent="sendMessage" rows="1" maxlength="5000" placeholder="Write a message..." class="max-h-32 min-h-11 flex-1 resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" :disabled="sending"></textarea>
+                        <textarea x-model="messageBody" @keydown.enter.exact.prevent="sendMessage" rows="1" placeholder="Write a message..." class="max-h-32 min-h-11 flex-1 resize-y rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" :disabled="sending"></textarea>
                         <button type="submit" :disabled="sending || !messageBody.trim()" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">Send</button>
                     </div>
                     <p x-show="chatError" x-text="chatError" class="mt-2 text-xs text-red-600"></p>
