@@ -3,14 +3,12 @@
 > File checkpoint. Perbarui setelah setiap task selesai. Jangan mengubah status task tanpa bukti implementasi atau verifikasi.
 
 ## Current status
-
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-02
+- Current task: TASK-03
 - Last updated: 2026-12-18
 
 ## Stack
-
 - Laravel: 13.48.0 (verified)
 - PHP: 8.5.4 (verified)
 - Database: MySQL 8.4.11 (verified)
@@ -19,11 +17,10 @@
 - Target: laptop server + laptop/HP clients on same LAN
 
 ## Task tracker
-
 | Task | Status | Notes |
 |---|---|---|
-| TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified locally. |
-| TASK-02 Authentication and user identity | Not started | Next task. |
+| TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
+| TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
 | TASK-03 Conversation schema and relationships | Not started | |
 | TASK-04 Start direct conversation by phone | Not started | |
 | TASK-05 Conversation list and message history | Not started | |
@@ -33,7 +30,6 @@
 | TASK-09 LAN setup and end-to-end verification | Not started | |
 
 ## TASK-01 verification evidence
-
 | Check | Result |
 |---|---|
 | PHP CLI | PHP 8.5.4 |
@@ -51,23 +47,30 @@
 | Database migrations | All 3 default Laravel migrations ran successfully; migrate:status reports all as Ran |
 | Testing database | PHPUnit configured for SQLite in-memory |
 
-The Vite build reports an optional fontaine package warning. It does not fail the build and no dependency was added because it is not required for this task.
+## TASK-02 implementation and verification
+- Added a unique 16-character string phone_number column.
+- Added session-based registration, login, logout, and authenticated /chat route.
+- Registration validates unique email, exactly 16 numeric phone digits, and confirmed password.
+- Passwords use Laravel's hashed cast; login regenerates the session and is throttled.
+- Logout invalidates the session and regenerates the CSRF token.
+- Added minimal Blade forms and an authenticated identity page.
+- Added feature tests for registration, uniqueness, phone validation, password confirmation/hash, login, logout, and route protection.
 
-## Implemented decisions
+### TASK-02 local verification evidence
+| Check | Result |
+|---|---|
+| Laravel Pint formatting | `vendor/bin/pint` completed; 10 style issues fixed across 32 files. |
+| Pint check | `vendor/bin/pint --test` passed; 32 files checked. |
+| Pest suite | `php artisan test` passed; 13 tests, 38 assertions. |
+| MySQL migration | `php artisan migrate` passed; phone_number migration applied. |
+| Migration status | `php artisan migrate:status` reports all 4 migrations as Ran. |
+| Frontend build | `npm run build` passed; only optional Fontaine warning. |
 
-- Direct conversation only, exactly two members.
-- Phone number is a unique 16-digit string.
-- Conversation is persisted only when the first message is sent.
-- The first message, conversation, and both memberships are created atomically.
-- Private channels are mandatory.
-- HTTP/database remain the source of truth; Reverb synchronizes connected clients.
-- TASK-01 verified the existing runtime and default Laravel schema only; no chat feature or domain schema was added.
+Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequently applied and committed; the new branch head must pass CI before the pull request is opened.
 
 ## Known issues
-
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- The current automated suite is only the two Laravel skeleton example tests. Feature-specific coverage will be added with subsequent tasks.
+- Conversation and message functionality is intentionally deferred to later tasks.
 
 ## Next action
-
-Execute TASK-02 — Authentication, registration, login/logout, and user identity with a unique 16-digit phone number.
+Confirm GitHub Actions passes on the latest `task-02-authentication` commit, then open the TASK-02 pull request to `main`. Proceed with TASK-03 after review/merge.
