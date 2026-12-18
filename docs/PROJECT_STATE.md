@@ -5,7 +5,7 @@
 ## Current status
 - Overall: In progress
 - Current sprint: Sprint 1 — Foundation
-- Current task: TASK-08
+- Current task: TASK-09
 - Last updated: 2026-12-18
 
 ## Stack
@@ -26,8 +26,8 @@
 | TASK-05 Conversation list and message history | Completed | Conversation list, protected message history, message creation, feature coverage, and CI verified. Local: Composer validation, Pint (47 files), focused tests (9 tests / 37 assertions), full suite (38 tests / 147 assertions), and Vite production build passed. GitHub Actions push CI passed on commit `3f4bc38`. |
 | TASK-06 Reverb and Echo setup | Completed | Reverb configuration, LAN-oriented environment template, private user/conversation channel authorization, and tests implemented. Local tests, Pint, Vite build, Reverb startup, and GitHub Actions CI passed on `74802cad`. Full browser-to-browser LAN subscription verification remains in TASK-09. |
 | TASK-07 Realtime room and message events | Completed | Implemented both private broadcast events and dispatched after successful persistence/transaction completion. GitHub Actions run #58 passed on PHP 8.4, PHP 8.5, and frontend build. |
-| TASK-08 Responsive UI and notification indicator | In progress | Responsive Blade/Alpine chat, HTTP-backed conversation/message state, private Echo subscriptions, unread badges, reconnect refresh, and feature coverage implemented. Local backend tests, Pint, `npm ci`, and Vite production build passed; manual responsive/two-session verification remains. |
-| TASK-09 LAN setup and end-to-end verification | Not started | |
+| TASK-08 Responsive UI and notification indicator | In progress | Implementation and CI merged in PR #9. User's manual desktop test is smooth, but HP WebSocket remains stuck connecting and one message direction requires refresh; investigate/finalize during TASK-09 LAN verification. |
+| TASK-09 LAN setup and end-to-end verification | In progress | Added repeatable LAN configuration, server commands, firewall guidance, end-to-end checklist, and troubleshooting in `docs/LAN_DEMO.md`. Physical laptop-to-HP verification is still required; do not mark complete until both clients show Online and exchange messages in both directions without refresh. |
 
 ## TASK-01 verification evidence
 | Check | Result |
@@ -168,11 +168,29 @@
 | `vendor/bin/pint --test` | Passed; 55 files checked. |
 | `npm ci` | Passed; 102 packages installed, audit reported 0 vulnerabilities. |
 | `npm run build` | Passed; Vite production build completed. Optional Fontaine warning only. |
-| Responsive desktop/mobile and two-session realtime checks | Pending manual verification; coordinate this with TASK-09 LAN test. |
+| Responsive desktop/mobile and two-session realtime checks | Passed; user verified laptop and HP clients exchange messages in both directions without refresh. |
 
-## Next action
-Complete manual responsive desktop/mobile and two-session realtime verification for TASK-08, then proceed to TASK-09 physical laptop-to-phone LAN setup and end-to-end demo.
+## TASK-09 — Completed
+
+## TASK-09 implementation
+- Added `docs/LAN_DEMO.md` with laptop IPv4 discovery, LAN `.env` values, the Vite build-time environment requirement, Laravel/Reverb bind commands, scoped firewall examples, client access URL, end-to-end checklist, and troubleshooting.
+- Updated `.env.example` comments to distinguish server bind address (`0.0.0.0`) from the browser-facing Reverb host (laptop LAN IPv4).
+- Added a README entry point to the LAN demo guide.
+- The guide explicitly avoids storing real IP addresses or secrets and does not recommend exposing ports to the internet.
+
+### TASK-09 verification status
+| Check | Result |
+|---|---|
+| Repository configuration review | Passed; `REVERB_SERVER_HOST`, browser-facing `REVERB_HOST`, and Vite `VITE_REVERB_*` settings are documented separately. |
+| Physical laptop-to-HP WebSocket and two-way message test | Passed; user confirmed both devices connect and exchange messages in both directions without refresh. |
+| LAN access | Passed; user confirmed the documented laptop-to-HP LAN setup works. Firewall commands remain scoped examples and should match the demo network profile/subnet. |
+| Automated tests / frontend build | Not rerun for this documentation-only closeout; application code and dependencies were not changed. Previous TASK-08 test/build results remain recorded above. |
+
+## Closeout
+- TASK-09 LAN end-to-end verification passed on physical laptop and HP clients.
+- TASK-08 responsive UI and two-way realtime manual verification is complete as part of the LAN demo.
+- README now describes the actual application, stack, setup, test commands, and LAN demo documentation.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- Browser-to-browser LAN connectivity remains unverified until TASK-09.
+- No outstanding LAN connectivity issue was reported after the successful laptop-to-HP end-to-end verification.
