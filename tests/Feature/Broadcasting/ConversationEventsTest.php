@@ -6,7 +6,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
 
 function createConversationForBroadcastTest(User $first, User $second): Conversation
@@ -25,7 +25,7 @@ function createConversationForBroadcastTest(User $first, User $second): Conversa
 }
 
 test('first message broadcasts conversation to both members and message to its private channel after commit', function () {
-    Broadcast::fake([ConversationCreated::class, MessageSent::class]);
+    Event::fake([ConversationCreated::class, MessageSent::class]);
 
     $sender = User::factory()->create();
     $recipient = User::factory()->create();
@@ -41,7 +41,7 @@ test('first message broadcasts conversation to both members and message to its p
     $conversationId = $response->json('conversation.id');
     $messageId = $response->json('message.id');
 
-    Broadcast::assertBroadcasted(ConversationCreated::class, 2);
+    Event::assertDispatched(ConversationCreated::class, 2);
 
     Broadcast::assertBroadcasted(ConversationCreated::class, function (ConversationCreated $event) use ($sender, $recipient, $conversationId, $transactionLevel): bool {
         return $event->conversationId === $conversationId
@@ -97,7 +97,7 @@ test('sending another message to an existing conversation broadcasts only Messag
         ])
         ->assertCreated();
 
-    Broadcast::assertNotBroadcasted(ConversationCreated::class);
+    Event::assertNotDispatched(ConversationCreated::class);
     Broadcast::assertBroadcasted(MessageSent::class, function (MessageSent $event) use ($conversation, $sender, $transactionLevel): bool {
         return $event->message->conversation_id === $conversation->id
             && $event->message->sender_id === $sender->id
