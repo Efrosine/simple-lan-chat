@@ -1,5 +1,7 @@
 <?php
+
 use App\Models\User;
+
 test('a user can log in with valid credentials', function () {
     $user = User::factory()->create(['email' => 'member@example.com', 'password' => 'password123']);
     $this->post(route('login.store'), ['email' => 'member@example.com', 'password' => 'password123'])->assertRedirect(route('chat'));

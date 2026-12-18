@@ -1,6 +1,8 @@
 <?php
+
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+
 test('a guest can register with a unique 16 digit phone number', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'Test User', 'email' => 'test@example.com', 'phone_number' => '0812345678901234',
