@@ -24,7 +24,7 @@
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
 | TASK-05 Conversation list and message history | Completed | Conversation list, protected message history, message creation, feature coverage, and CI verified. Local: Composer validation, Pint (47 files), focused tests (9 tests / 37 assertions), full suite (38 tests / 147 assertions), and Vite production build passed. GitHub Actions push CI passed on commit `3f4bc38`. |
-| TASK-06 Reverb and Echo setup | Not started | |
+| TASK-06 Reverb and Echo setup | In progress | Reverb config, LAN-oriented environment template, private user/conversation channel authorization, and authorization feature tests added on `task/06-complete-private-channel-auth`; local runtime/test verification still pending. |
 | TASK-07 Realtime room and message events | Not started | |
 | TASK-08 Responsive UI and notification indicator | Not started | |
 | TASK-09 LAN setup and end-to-end verification | Not started | |
@@ -121,8 +121,16 @@
 | `npm run build` | Passed; optional Fontaine warning only |
 | GitHub Actions push CI | Passed; run #28 on commit `3f4bc383d448a5d5fb56ee1e5723d3dcbf76d760` |
 
+## TASK-06 implementation in progress
+- Added `config/reverb.php` with separate Reverb server bind settings and app credentials/options.
+- Updated `.env.example` with Reverb server/client settings and Vite Echo variables; the example uses non-secret placeholders.
+- Replaced the generated model channel with the documented private `users.{id}` channel and added `conversations.{conversationId}` authorization backed by the conversation membership relation.
+- Added feature tests for user-channel ownership and conversation-member authorization, including outsider and nonexistent conversation rejection.
+- `bootstrap/app.php` already registers `routes/channels.php`; `resources/js/app.js` already imports `resources/js/echo.js`, so no duplicate wiring was added.
+- Automated test execution, Pint, Vite build, and a live Reverb/browser subscription check remain pending in the local environment. Do not mark TASK-06 complete until those checks pass.
+
 ## Next action
-Proceed to TASK-06 — Reverb and Echo setup. Realtime events and UI integration remain in their planned later tasks.
+Run the focused channel authorization test, full Pest suite, Pint, and Vite build on this branch. Then verify Reverb starts with the local `.env` and that authenticated member/non-member subscriptions behave as expected. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
