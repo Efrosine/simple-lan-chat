@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Conversations\StartConversationController;
+use App\Http\Controllers\Conversations\UserLookupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check() ? redirect()->route('chat') : redirect()->route('login'));
@@ -13,5 +15,7 @@ Route::middleware('guest')->group(function () {
 });
 Route::middleware('auth')->group(function () {
     Route::get('/chat', fn () => view('chat.index'))->name('chat');
+    Route::get('/users/lookup', UserLookupController::class)->name('users.lookup');
+    Route::post('/conversations/start', StartConversationController::class)->name('conversations.start');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
