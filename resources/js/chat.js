@@ -269,6 +269,16 @@ export function createChatApp(config) {
                 this.startingConversation = false;
             }
         },
+        discardDraft() {
+            if (!this.activeConversation?.isDraft) {
+                return;
+            }
+
+            this.activeConversation = null;
+            this.messages = [];
+            this.messageBody = '';
+            this.mobileConversationOpen = false;
+        },
         async sendMessage() {
             const body = this.messageBody.trim();
 
