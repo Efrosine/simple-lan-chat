@@ -21,7 +21,7 @@
 |---|---|---|
 | TASK-01 Laravel project foundation | Completed | PHP/Composer/Node/npm, Laravel runtime, dependency installation, MySQL connection, baseline tests, Vite build, and three default migrations verified. |
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. GitHub CI rerun is the final PR gate. |
-| TASK-03 Conversation schema and relationships | In progress | Added ordered unique conversation pair, unique membership, message schema, Eloquent relationships, and database/relationship tests; CI verification pending. |
+| TASK-03 Conversation schema and relationships | In progress | Added conversation, membership, and message schema plus Eloquent relationships and tests. Fixed the unsupported Blueprint check declaration and unused import; local verification must be rerun. |
 | TASK-04 Start direct conversation by phone | Not started | |
 | TASK-05 Conversation list and message history | Not started | |
 | TASK-06 Reverb and Echo setup | Not started | |
@@ -69,18 +69,28 @@
 Remote CI for the pre-formatting commit failed at Pint. Formatting was subsequently applied and committed; the new branch head must pass CI before the pull request is opened.
 
 ## TASK-03 implementation
-- Added `conversations` with ordered user foreign keys, a unique pair index, and a database check requiring `user_low_id < user_high_id`.
+- Added `conversations` with ordered user foreign keys, a unique pair index, and database enforcement requiring `user_low_id < user_high_id`. MySQL uses a CHECK constraint; SQLite test runs use insert/update triggers because Laravel's Blueprint has no `check()` method.
 - Added `conversation_members` with cascading foreign keys, a unique conversation/user pair, and a user lookup index.
 - Added `messages` with conversation/sender foreign keys, text body, and an index for ordered conversation history.
 - Added `Conversation` and `Message` models and `User` conversation/sent-message relationships.
-- Added feature tests for pair ordering/uniqueness, duplicate membership prevention, and Eloquent relationship traversal.
+- Added feature tests for pair ordering/uniqueness, foreign-key enforcement, duplicate membership prevention, and Eloquent relationship traversal.
 
 ### TASK-03 verification
-- Pending GitHub Actions on the task branch. Local test execution is not available in this repository-connected session.
+| Check | Result |
+|---|---|
+| `composer validate --strict` | Passed |
+| `vendor/bin/pint --test` | Failed before fix: one unused import in `ConversationSchemaTest.php`; removed in this fix |
+| MySQL `php artisan migrate:fresh` | Failed before fix because `Blueprint::check()` does not exist; rerun required |
+| `php artisan test --filter=ConversationSchemaTest` | Failed before fix because the conversation migration stopped; rerun required |
+| `php artisan test` | 16 failed, 1 passed before fix; failures were blocked by the same migration error; rerun required |
+| `npm ci` | Passed; audit reported 0 vulnerabilities |
+| `npm run build` | Passed; optional Fontaine warning only |
+
+The migration and unused-import fixes are committed to the task branch. MySQL migration, SQLite feature tests, full test suite, and Pint must be rerun locally before TASK-03 can be marked complete.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
-- Conversation and message functionality is intentionally deferred to later tasks.
+- Conversation and message workflows are intentionally deferred to later tasks.
 
 ## Next action
-Verify TASK-03 with GitHub Actions (Pest and Pint). After all checks pass, mark TASK-03 completed and proceed to TASK-04.
+Rerun TASK-03 local verification on MySQL and SQLite, then confirm GitHub Actions passes. Only after all checks pass, mark TASK-03 completed and proceed to TASK-04.
