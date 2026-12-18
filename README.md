@@ -56,3 +56,8 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+## LAN demo
+
+For running the app on a laptop and accessing it from a phone or another laptop on the same Wi-Fi/LAN, follow [docs/LAN_DEMO.md](docs/LAN_DEMO.md). The guide covers environment configuration, production asset build, Laravel/Reverb bind addresses, firewall restrictions, end-to-end checks, and troubleshooting.
