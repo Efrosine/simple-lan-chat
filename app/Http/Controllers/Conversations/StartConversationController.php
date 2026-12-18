@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Conversations;
 
+use App\Events\ConversationCreated;
+use App\Events\MessageSent;
 use App\Http\Requests\StartConversationRequest;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -73,6 +75,31 @@ class StartConversationController
         } else {
             $message = $this->storeMessage($conversation, $sender, $request);
         }
+
+        if ($created) {
+            $lastMessage = [
+                'id' => $message->getKey(),
+                'body' => $message->body,
+                'created_at' => $message->created_at?->toISOString(),
+            ];
+
+            foreach ([$sender, $recipient] as $member) {
+                $otherUser = $member->is($sender) ? $recipient : $sender;
+
+                event(new ConversationCreated(
+                    conversationId: $conversation->getKey(),
+                    recipientId: $member->getKey(),
+                    otherUser: [
+                        'id' => $otherUser->getKey(),
+                        'name' => $otherUser->name,
+                        'phone_number' => $otherUser->phone_number,
+                    ],
+                    lastMessage: $lastMessage,
+                ));
+            }
+        }
+
+        event(new MessageSent($message));
 
         return response()->json([
             'conversation' => ['id' => $conversation->getKey()],
