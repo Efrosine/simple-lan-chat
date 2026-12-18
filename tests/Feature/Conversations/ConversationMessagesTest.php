@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Conversation;
-use App\Models\Message;
 use App\Models\User;
 
 function createTestConversationBetweenUsers(User $first, User $second): Conversation
@@ -69,13 +68,14 @@ test('a member can fetch message history oldest first with sender metadata', fun
     $later = $conversation->messages()->create([
         'sender_id' => $recipient->id,
         'body' => 'Second',
-        'created_at' => now(),
     ]);
+    $later->forceFill(['created_at' => now()])->save();
+
     $earlier = $conversation->messages()->create([
         'sender_id' => $sender->id,
         'body' => 'First',
-        'created_at' => now()->subMinute(),
     ]);
+    $earlier->forceFill(['created_at' => now()->subMinute()])->save();
 
     $this->actingAs($sender)
         ->getJson(route('conversations.messages.index', $conversation))

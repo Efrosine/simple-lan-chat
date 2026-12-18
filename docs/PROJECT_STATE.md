@@ -23,7 +23,7 @@
 | TASK-02 Authentication and user identity | Completed | Session authentication, unique 16-digit phone identity, protected chat route, feature tests, Pint, Vite build, and MySQL migration verified locally. |
 | TASK-03 Conversation schema and relationships | Completed | Ordered unique conversation pair, membership/message schema, Eloquent relationships, and database constraints implemented. Local migration, focused tests, full suite, Pint, and GitHub Actions passed. |
 | TASK-04 Start direct conversation by phone | Completed | Phone lookup and atomic first-message endpoints implemented; local Composer validation, Pint, focused tests, and full suite passed. |
-| TASK-05 Conversation list and message history | Not started | |
+| TASK-05 Conversation list and message history | In progress | Endpoints and feature tests implemented on `task-05-conversation-history`; local verification pending. Initial test fixture issue corrected: `created_at` is not mass assignable on Message, so ordering fixture now sets timestamps with `forceFill()`. |
 | TASK-06 Reverb and Echo setup | Not started | |
 | TASK-07 Realtime room and message events | Not started | |
 | TASK-08 Responsive UI and notification indicator | Not started | |
@@ -104,8 +104,20 @@
 | `vendor/bin/pint --test` | Passed; 42 files checked |
 | `composer validate --strict` | Passed |
 
+## TASK-05 implementation
+- Added authenticated conversation listing with the other member's public identity, latest message preview, and latest-activity ordering. Results are scoped to conversations where the authenticated user is a member.
+- Added authenticated, membership-protected message history with stable chronological ordering and pagination of 50 records.
+- Added authenticated message creation for existing conversations. The sender is always derived from the session, body text is trimmed and validated, and persistence occurs inside a database transaction.
+- Added feature tests for list privacy/order/preview, guest access, chronological history, pagination, membership authorization, sender spoofing, empty-body validation, and message persistence.
+- Updated CI triggers to run on pushes to `main` and all `task*` branches, and on all pull requests.
+
+### TASK-05 verification status
+- Implementation is pushed to `task-05-conversation-history`.
+- User's first local run found one unused import and a history-order test fixture issue. Both are corrected in the branch; rerun Pint and the focused/full Pest suite before marking this task Completed.
+- Frontend build passed in the user's local run. The optional Fontaine warning is non-blocking.
+
 ## Next action
-TASK-04 implementation and local verification are complete. Realtime events and UI integration remain in their planned later tasks.
+Complete local verification for TASK-05. Realtime events and UI integration remain in their planned later tasks.
 
 ## Known issues
 - Rotate the local MySQL credential because a diagnostic output shared during TASK-01 exposed database credential material. Do not copy credentials into repository files or future logs.
