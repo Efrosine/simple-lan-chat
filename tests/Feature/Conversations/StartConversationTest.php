@@ -81,7 +81,7 @@ test('the first message atomically creates one conversation and its two membersh
     ]);
 });
 
-test('repeated start requests reuse the direct conversation', function () {
+test('repeated start requests in either direction reuse the direct conversation', function () {
     $sender = User::factory()->create();
     $recipient = User::factory()->create();
 
@@ -90,13 +90,14 @@ test('repeated start requests reuse the direct conversation', function () {
         'body' => 'First',
     ])->assertCreated();
 
-    $second = $this->postJson(route('conversations.start'), [
-        'phone_number' => $recipient->phone_number,
-        'body' => 'Second',
+    $second = $this->actingAs($recipient)->postJson(route('conversations.start'), [
+        'phone_number' => $sender->phone_number,
+        'body' => 'Reply',
     ])->assertCreated();
 
     expect($second->json('conversation.id'))->toBe($first->json('conversation.id'));
-    $second->assertJsonPath('created', false);
+    $second->assertJsonPath('created', false)
+        ->assertJsonPath('message.sender_id', $recipient->id);
 
     $this->assertDatabaseCount('conversations', 1);
     $this->assertDatabaseCount('conversation_members', 2);
