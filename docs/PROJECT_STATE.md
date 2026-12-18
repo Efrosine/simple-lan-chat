@@ -168,7 +168,7 @@
 | `vendor/bin/pint --test` | Passed; 55 files checked. |
 | `npm ci` | Passed; 102 packages installed, audit reported 0 vulnerabilities. |
 | `npm run build` | Passed; Vite production build completed. Optional Fontaine warning only. |
-| Responsive desktop/mobile and two-session realtime checks | Pending manual verification; coordinate this with TASK-09 LAN test. |
+| Responsive desktop/mobile and two-session realtime checks | Passed; user verified laptop and HP clients exchange messages in both directions without refresh. |
 
 ## TASK-09 — Completed
 
@@ -183,7 +183,7 @@
 |---|---|
 | Repository configuration review | Passed; `REVERB_SERVER_HOST`, browser-facing `REVERB_HOST`, and Vite `VITE_REVERB_*` settings are documented separately. |
 | Physical laptop-to-HP WebSocket and two-way message test | Passed; user confirmed both devices connect and exchange messages in both directions without refresh. |
-| LAN access restriction | User completed the LAN demo successfully using the documented local-network setup; no public exposure is part of the guide. |
+| LAN access | Passed; user confirmed the documented laptop-to-HP LAN setup works. Firewall commands remain scoped examples and should match the demo network profile/subnet. |
 | Automated tests / frontend build | Not rerun for this documentation-only closeout; application code and dependencies were not changed. Previous TASK-08 test/build results remain recorded above. |
 
 ## Closeout
